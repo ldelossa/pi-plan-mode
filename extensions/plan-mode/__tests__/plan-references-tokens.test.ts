@@ -60,4 +60,10 @@ describe('extractPlanReferences / firstPlanReference', () => {
   test('does not treat email-like text as a token', () => {
     expect(extractPlanReferences('reach me@plan-x.dev')).toEqual([]);
   });
+
+  // Runs started by an extension's custom message have no prompt.
+  test('a missing prompt has no references instead of throwing', () => {
+    expect(extractPlanReferences(undefined)).toEqual([]);
+    expect(firstPlanReference(undefined)).toBeUndefined();
+  });
 });

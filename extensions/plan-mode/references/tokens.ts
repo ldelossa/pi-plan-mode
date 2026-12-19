@@ -55,9 +55,12 @@ export function findActivePlanToken(textBeforeCursor: string): ActivePlanToken |
 }
 
 /** All `@plan:<slug>` tokens in a message, in order, de-duplicated by slug. */
-export function extractPlanReferences(text: string): string[] {
+// `text` may be missing: runs started by an extension's custom message
+// (pi.sendMessage with triggerTurn) reach before_agent_start without a prompt.
+export function extractPlanReferences(text: string | undefined): string[] {
   const tokens: string[] = [];
   const seen = new Set<string>();
+  if (typeof text !== 'string') return tokens;
   for (const match of text.matchAll(GLOBAL_RE)) {
     const token = match[1];
     const slug = token ? parsePlanSlug(token) : undefined;
@@ -70,7 +73,7 @@ export function extractPlanReferences(text: string): string[] {
 }
 
 /** First referenced slug in a message (first-wins), or undefined. */
-export function firstPlanReference(text: string): string | undefined {
+export function firstPlanReference(text: string | undefined): string | undefined {
   const [first] = extractPlanReferences(text);
   return first ? parsePlanSlug(first) : undefined;
 }
